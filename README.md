@@ -1,34 +1,76 @@
-# 🤖 Production-Grade PDF AI Engine (RAG)
+# AI PDF Chatbot (RAG)
 
-A highly optimized **Retrieval-Augmented Generation (RAG)** backend engineering pipeline built from scratch to parse unstructured documents, generate high-dimensional embeddings, and execute semantic search vectors.
+A full-stack Retrieval-Augmented Generation (RAG) API built with **FastAPI**, **MongoDB Atlas Vector Search**, **SentenceTransformers**, and **Google Gemini**. Upload any PDF document and ask natural-language questions grounded strictly in your document's contents.
 
----
+## Features
+- **PDF Ingestion (`POST /upload`):** Extracts text from PDFs, splits content into overlapping chunks (`1000` chars with `200` overlap), generates `384`-dimensional embeddings locally using `all-MiniLM-L6-v2`, and stores them in MongoDB Atlas.
+- **Semantic Vector Search & Answer Generation (`GET /query`):** Retrieves the top 3 most relevant chunks via MongoDB `$vectorSearch` and synthesizes a concise, factual answer using **Gemini (`gemini-3.5-flash-lite`)** alongside source citations.
+- **Interactive API Docs:** Automatically launches and redirects `/` to Swagger UI (`/docs`) for instant testing.
 
-## 🛠️ The Tech Architecture Stack
-* **Core Runtime Engine:** Python (FastAPI framework)
-* **AI Embedding Model:** SentenceTransformers (`all-MiniLM-L6-v2`) running locally
-* **Vector Database Infrastructure:** MongoDB Atlas (Cloud Cluster deployment)
-* **Document Processing & Segmentation:** PyPDF Data Stream Parsing & LangChain Recursive Character Splitters
-
----
-
-## 🏗️ System Workflow Blueprint
-1. **Document Ingestion (`POST /upload`):** Reads binary PDF streams, extracts text, and partitions segments into strict 1,000-character semantic blocks with a 200-character boundary overlap.
-2. **Embedding Architecture:** Converts text fragments into 384-dimensional mathematical tensor arrays.
-3. **Cloud Synchronization:** Pushes structured JSON objects containing chunk identifiers, names, texts, and vector payloads straight into MongoDB Atlas.
-4. **Semantic Navigation Search (`GET /query`):** Multi-stage aggregation pipelines match question arrays against document arrays using a cloud-optimized **Cosine Similarity Index** at a search confidence metric threshold above 70%.
+## Tech Stack
+- **Backend:** Python, FastAPI, Uvicorn
+- **Embeddings:** `sentence-transformers` (`all-MiniLM-L6-v2`)
+- **Vector Database:** MongoDB Atlas (`$vectorSearch`)
+- **LLM Generation:** Google GenAI SDK (`gemini-3.5-flash-lite`)
+- **PDF & Text Processing:** `pypdf`, `langchain-text-splitters`
 
 ---
 
-## 🚀 Local Deployment Setup Guide
+## Setup & Installation
 
-### 📦 Package Core Extensions Installation
+### 1. Clone the Repository
 ```bash
-pip install fastapi uvicorn pymongo pypdf langchain-text-splitters sentence-transformers python-multipart
+git clone https://github.com/sanjayjacob18/AI-PDF-Chatbot-RAG.git
+cd AI-PDF-Chatbot-RAG
 ```
 
-### 🏃‍♂️ Running the Engine
+### 2. Install Dependencies
 ```bash
-python -m uvicorn main:app --reload
+pip install -r requirements.txt
 ```
-Once deployed, navigate your local desktop web client to `http://localhost:8000/docs` to run tests via the interactive Swagger interface dashboard.
+
+### 3. Configure MongoDB Atlas Vector Search
+1. Create a free cluster on [MongoDB Atlas](https://mongodb.com).
+2. Create a database named `pdf_chat_db` with a collection named `chunks`.
+3. Create a **Vector Search Index** named `vector_index` on `pdf_chat_db.chunks` using this JSON configuration:
+```json
+{
+  "fields": [
+    {
+      "type": "vector",
+      "path": "vector",
+      "numDimensions": 384,
+      "similarity": "cosine"
+    }
+  ]
+}
+```
+
+### 4. Set Environment Variables
+**Windows (PowerShell):**
+```powershell
+$env:MONGO_URI="your_mongodb_connection_string"
+$env:GEMINI_API_KEY="your_gemini_api_key"
+```
+
+**macOS / Linux:**
+```bash
+export MONGO_URI="your_mongodb_connection_string"
+export GEMINI_API_KEY="your_gemini_api_key"
+```
+
+### 5. Run the Server
+```bash
+uvicorn main:app --reload
+```
+Your browser will automatically open **`http://localhost:8000/docs`**.
+
+---
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/` | Redirects automatically to `/docs` |
+| `POST` | `/upload` | Upload a PDF file to extract, chunk, embed, and store vectors |
+| `GET` | `/query?question=...` | Ask a question and receive a Gemini-generated answer + top 3 source chunks |
