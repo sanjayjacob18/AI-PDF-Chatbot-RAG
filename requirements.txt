@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pymongo
+pypdf
+langchain-text-splitters
+sentence-transformers
+python-multipart
+google-genai
