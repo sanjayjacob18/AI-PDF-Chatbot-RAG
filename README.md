@@ -58,7 +58,8 @@ GEMINI_API_KEY=your_gemini_api_key
 
 ### 5. Run the Server
 ```bash
-uvicorn main:app --reload
+py -m uvicorn main:app --reload
+
 ```
 Your browser will automatically open **`http://localhost:8000/docs`**.
 
