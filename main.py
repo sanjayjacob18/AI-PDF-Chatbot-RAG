@@ -1,5 +1,6 @@
 import os
 import webbrowser
+from dotenv import load_dotenv
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, UploadFile, File
 from fastapi.responses import RedirectResponse
@@ -8,6 +9,8 @@ from pypdf import PdfReader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sentence_transformers import SentenceTransformer
 from google import genai
+
+load_dotenv()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -21,13 +24,13 @@ app = FastAPI(lifespan=lifespan)
 def root():
     return RedirectResponse(url="/docs")
 
-# 1. Connect to MongoDB Atlas
+# 1. Connect to MongoDB Atlas (loads MONGO_URI from your .env file)
 MONGO_URI = os.getenv("MONGO_URI", "")
 client = MongoClient(MONGO_URI)
 db = client["pdf_chat_db"]
 collection = db["chunks"]
 
-# 2. Load the free local embedding model & Gemini client
+# 2. Load the free local embedding model & Gemini client (loads GEMINI_API_KEY from .env)
 print("Loading AI Embedding Model...")
 embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
 gemini_client = genai.Client()
@@ -55,11 +58,14 @@ async def upload_pdf(file: UploadFile = File(...)):
 
         documents_to_insert = []
         for i, chunk in enumerate(chunks):
-            vector = embedding_model.encode(chunk).tolist()
+            clean_chunk = str(chunk).replace("\x00", "").strip()
+            if not clean_chunk:
+                continue
+            vector = embedding_model.encode(clean_chunk).tolist()
             documents_to_insert.append({
                 "filename": file.filename,
                 "chunk_id": i,
-                "text": chunk,
+                "text": clean_chunk,
                 "vector": vector
             })
 
