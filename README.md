@@ -1,18 +1,20 @@
 # AI PDF Chatbot (RAG)
 
-A full-stack Retrieval-Augmented Generation (RAG) API built with **FastAPI**, **MongoDB Atlas Vector Search**, **SentenceTransformers**, and **Google Gemini**. Upload any PDF document and ask natural-language questions grounded strictly in your document's contents.
+A full-stack Retrieval-Augmented Generation (RAG) web application built with **FastAPI**, **MongoDB Atlas Vector Search**, **SentenceTransformers**, and **Google Gemini**. Upload any PDF document through an interactive chat interface and ask natural-language questions grounded strictly in your document's contents.
 
 ## Features
-- **PDF Ingestion (`POST /upload`):** Extracts text from PDFs, splits content into overlapping chunks (`1000` chars with `200` overlap), generates `384`-dimensional embeddings locally using `all-MiniLM-L6-v2`, and stores them in MongoDB Atlas.
-- **Semantic Vector Search & Answer Generation (`GET /query`):** Retrieves the top 3 most relevant chunks via MongoDB `$vectorSearch` and synthesizes a concise, factual answer using **Gemini (`gemini-3.5-flash-lite`)** alongside source citations.
-- **Interactive API Docs:** Automatically launches and redirects `/` to Swagger UI (`/docs`) for instant testing.
+- **Interactive Web Chat UI (`GET /`):** Clean dark-mode chat interface (`index.html`) supporting one-click PDF uploads, Enter-to-send messaging, expandable source citations with cosine similarity scores, and instant session reset.
+- **PDF Ingestion (`POST /upload`):** Extracts and sanitizes text from PDFs, splits content into overlapping chunks (`1000` chars with `200` overlap), generates `384`-dimensional embeddings locally using `all-MiniLM-L6-v2`, and stores them in MongoDB Atlas.
+- **Hybrid Vector Retrieval & Answer Generation (`GET /query`):** Queries MongoDB `$vectorSearch` (with an automatic in-memory NumPy cosine-similarity fallback for zero indexing lag) and synthesizes concise, grounded answers using **Gemini (`gemini-3.5-flash-lite`)**.
+- **Interactive API Docs (`GET /docs`):** Built-in Swagger UI accessible directly from the app header.
 
 ## Tech Stack
 - **Backend:** Python, FastAPI, Uvicorn
-- **Embeddings:** `sentence-transformers` (`all-MiniLM-L6-v2`)
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript (`index.html`)
+- **Embeddings & Similarity:** `sentence-transformers` (`all-MiniLM-L6-v2`), `numpy`
 - **Vector Database:** MongoDB Atlas (`$vectorSearch`)
 - **LLM Generation:** Google GenAI SDK (`gemini-3.5-flash-lite`)
-- **PDF & Text Processing:** `pypdf`, `langchain-text-splitters`
+- **PDF & Environment Management:** `pypdf`, `langchain-text-splitters`, `python-dotenv`
 
 ---
 
@@ -53,15 +55,11 @@ MONGO_URI=your_mongodb_connection_string
 GEMINI_API_KEY=your_gemini_api_key
 ```
 
-*(Alternatively, set `$env:MONGO_URI` and `$env:GEMINI_API_KEY` directly in PowerShell.)*
-
-
-### 5. Run the Server
+### 5. Run the Application
 ```bash
-py -m uvicorn main:app --reload
-
+uvicorn main:app --reload
 ```
-Your browser will automatically open **`http://localhost:8000/docs`**.
+Your browser will automatically open **`http://localhost:8000`** with the Chat UI ready to use.
 
 ---
 
@@ -69,6 +67,7 @@ Your browser will automatically open **`http://localhost:8000/docs`**.
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/` | Redirects automatically to `/docs` |
+| `GET` | `/` | Serves the interactive PDF Chat UI (`index.html`) |
+| `GET` | `/docs` | Interactive FastAPI Swagger API documentation |
 | `POST` | `/upload` | Upload a PDF file to extract, chunk, embed, and store vectors |
 | `GET` | `/query?question=...` | Ask a question and receive a Gemini-generated answer + top 3 source chunks |
