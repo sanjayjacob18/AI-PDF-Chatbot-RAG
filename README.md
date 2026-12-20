@@ -56,18 +56,12 @@ GEMINI_API_KEY=your_gemini_api_key
 ```
 
 ### 5. Run the Application
+**Windows:**
+```bash
+py -m uvicorn main:app --reload
+```
+
+**macOS / Linux:**
 ```bash
 uvicorn main:app --reload
 ```
-Your browser will automatically open **`http://localhost:8000`** with the Chat UI ready to use.
-
----
-
-## API Endpoints
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/` | Serves the interactive PDF Chat UI (`index.html`) |
-| `GET` | `/docs` | Interactive FastAPI Swagger API documentation |
-| `POST` | `/upload` | Upload a PDF file to extract, chunk, embed, and store vectors |
-| `GET` | `/query?question=...` | Ask a question and receive a Gemini-generated answer + top 3 source chunks |
