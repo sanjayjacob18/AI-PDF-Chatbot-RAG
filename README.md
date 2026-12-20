@@ -47,17 +47,14 @@ pip install -r requirements.txt
 ```
 
 ### 4. Set Environment Variables
-**Windows (PowerShell):**
-```powershell
-$env:MONGO_URI="your_mongodb_connection_string"
-$env:GEMINI_API_KEY="your_gemini_api_key"
+Create a `.env` file in the project root folder:
+```env
+MONGO_URI=your_mongodb_connection_string
+GEMINI_API_KEY=your_gemini_api_key
 ```
 
-**macOS / Linux:**
-```bash
-export MONGO_URI="your_mongodb_connection_string"
-export GEMINI_API_KEY="your_gemini_api_key"
-```
+*(Alternatively, set `$env:MONGO_URI` and `$env:GEMINI_API_KEY` directly in PowerShell.)*
+
 
 ### 5. Run the Server
 ```bash
